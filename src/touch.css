@@ -1,0 +1,198 @@
+/* STORMFALL — touch controls & mobile HUD overrides (loaded by src/touch.ts).
+   Everything is scoped to #touch-ui or .touch-mode (set on <html> only while a match runs on a touch device),
+   so desktop layouts and the menu stay unchanged. */
+
+.touch-mode {
+  --t-safe-l: env(safe-area-inset-left, 0px);
+  --t-safe-r: env(safe-area-inset-right, 0px);
+  --t-safe-b: env(safe-area-inset-bottom, 0px);
+  --t-safe-t: env(safe-area-inset-top, 0px);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-mode body { overscroll-behavior: none; touch-action: manipulation; }
+.touch-mode #scene { touch-action: none; }
+
+/* ------------------------------------------------------------------ touch layer */
+
+#touch-ui {
+  position: absolute; inset: 0; z-index: 9; pointer-events: none;
+  font-family: var(--body); color: #f4f7ff;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+#touch-ui.hidden { display: none !important; }
+
+/* Right-side drag area for looking around. Sits under the buttons and clears the hotbar strip. */
+#touch-look {
+  position: absolute; z-index: 1; left: 40%; right: 0; top: 0; bottom: 86px;
+  pointer-events: auto; touch-action: none;
+}
+#touch-look.active { background: radial-gradient(ellipse at 68% 55%, rgba(98, 243, 255, 0.07), transparent 62%); }
+
+/* ---- joystick ---- */
+.t-joy {
+  position: absolute; z-index: 3;
+  left: calc(14px + var(--t-safe-l)); bottom: calc(12px + var(--t-safe-b));
+  width: 124px; height: 124px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(16, 32, 68, 0.34), rgba(8, 16, 38, 0.62));
+  border: 1.5px solid rgba(160, 200, 255, 0.32);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.3);
+  pointer-events: auto; touch-action: none; backdrop-filter: blur(4px);
+}
+.t-joy-ring { position: absolute; inset: 14px; border-radius: 50%; border: 1px dashed rgba(160, 200, 255, 0.22); }
+.t-joy-knob {
+  position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(150, 190, 240, 0.55) 45%, rgba(40, 70, 130, 0.75));
+  border: 1.5px solid rgba(220, 240, 255, 0.65); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  will-change: transform; pointer-events: none;
+}
+.t-joy.active { border-color: rgba(98, 243, 255, 0.75); }
+
+/* ---- buttons ---- */
+.t-btn {
+  position: absolute; z-index: 4; display: flex; align-items: center; justify-content: center;
+  padding: 0; margin: 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, rgba(40, 66, 118, 0.82), rgba(10, 20, 44, 0.86));
+  border: 1.5px solid rgba(160, 200, 255, 0.4);
+  color: #eef5ff; font: 800 11px/1 var(--body); letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(4px); cursor: pointer; outline: none;
+}
+.t-btn.down { transform: scale(0.93); background: radial-gradient(circle at 35% 28%, rgba(98, 243, 255, 0.55), rgba(20, 60, 110, 0.9)); border-color: #62f3ff; }
+.t-btn.on { background: radial-gradient(circle at 35% 28%, rgba(255, 210, 63, 0.62), rgba(90, 60, 10, 0.9)); border-color: #ffd23f; color: #fff; }
+
+/* Right-hand cluster (landscape default) */
+.t-fire {
+  right: calc(12px + var(--t-safe-r)); bottom: calc(10px + var(--t-safe-b));
+  width: 74px; height: 74px; font-size: 13px; letter-spacing: 0.08em;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 138, 61, 0.88), rgba(120, 36, 20, 0.92));
+  border-color: rgba(255, 190, 130, 0.8);
+}
+.t-fire.down { background: radial-gradient(circle at 35% 28%, rgba(255, 220, 120, 0.95), rgba(200, 70, 30, 0.95)); border-color: #fff; }
+.t-aim { right: calc(92px + var(--t-safe-r)); bottom: calc(12px + var(--t-safe-b)); width: 52px; height: 52px; font-size: 10px; }
+.t-jump { right: calc(12px + var(--t-safe-r)); bottom: calc(90px + var(--t-safe-b)); width: 52px; height: 52px; font-size: 10px; border-color: rgba(120, 240, 160, 0.55); }
+.t-reload { right: calc(70px + var(--t-safe-r)); bottom: calc(86px + var(--t-safe-b)); width: 46px; height: 46px; font-size: 8.5px; }
+.t-use { right: calc(70px + var(--t-safe-r)); bottom: calc(136px + var(--t-safe-b)); width: 46px; height: 46px; font-size: 9.5px; border-color: rgba(255, 210, 63, 0.55); }
+.t-use.ready { border-color: #ffd23f; box-shadow: 0 0 0 2px rgba(255, 210, 63, 0.45), 0 0 18px rgba(255, 210, 63, 0.55); animation: t-ready 0.7s ease-in-out infinite alternate; }
+.t-swap { right: calc(70px + var(--t-safe-r)); bottom: calc(186px + var(--t-safe-b)); width: 46px; height: 46px; font-size: 9px; }
+.t-mat { right: calc(70px + var(--t-safe-r)); bottom: calc(236px + var(--t-safe-b)); width: 46px; height: 46px; font-size: 9px; border-color: rgba(255, 210, 63, 0.55); }
+#touch-ui:not(.build-on) .t-mat { display: none; }
+
+/* Left-hand utility buttons next to the joystick */
+.t-build { left: calc(146px + var(--t-safe-l)); bottom: calc(12px + var(--t-safe-b)); width: 48px; height: 48px; font-size: 9px; border-color: rgba(255, 150, 90, 0.55); }
+.t-heal { left: calc(146px + var(--t-safe-l)); bottom: calc(66px + var(--t-safe-b)); width: 48px; height: 48px; font-size: 9px; border-color: rgba(120, 240, 160, 0.55); }
+
+/* Top-right small buttons */
+.t-map { right: calc(10px + var(--t-safe-r)); top: calc(66px + var(--t-safe-t)); width: 38px; height: 38px; font-size: 8.5px; border-radius: 12px; }
+.t-pause { right: calc(10px + var(--t-safe-r)); top: calc(110px + var(--t-safe-t)); width: 38px; height: 38px; font-size: 8px; border-radius: 12px; }
+
+@keyframes t-ready { from { box-shadow: 0 0 0 1px rgba(255, 210, 63, 0.35), 0 0 8px rgba(255, 210, 63, 0.3); } to { box-shadow: 0 0 0 2.5px #ffd23f, 0 0 22px rgba(255, 210, 63, 0.7); } }
+
+/* ------------------------------------------------------------------ HUD in touch mode */
+
+/* Hide desktop-only hints */
+.touch-mode #capture-hint { display: none !important; }
+.touch-mode .altimeter { display: none; }
+.touch-mode .vitals-hint { display: none; }
+.touch-mode .hotbar-caption { display: none; }
+.touch-mode .slot-key { display: none; }
+.touch-mode .mat-hint { display: none; }
+
+/* Top-left: counters + small minimap, then vitals, then materials */
+.touch-mode #hud-top-left { top: 10px; left: calc(10px + var(--t-safe-l)); gap: 6px; }
+.touch-mode .minimap-wrap { width: 88px; border-radius: 12px; border-width: 1.5px; }
+.touch-mode .minimap-tag { width: 16px; height: 16px; font-size: 8px; top: 4px; }
+.touch-mode .counter { padding: 4px 9px 4px 7px; gap: 5px; border-radius: 9px; }
+.touch-mode .counter .c-ico { font-size: 14px; }
+.touch-mode .counter b { font-size: 15px; }
+.touch-mode .counter small { font-size: 8px; }
+
+.touch-mode #vitals {
+  left: calc(10px + var(--t-safe-l)); top: 138px; bottom: auto;
+  width: 168px; padding: 6px 9px; gap: 4px; border-radius: 12px;
+}
+.touch-mode .player-tag { display: none; }
+.touch-mode .vitals-foot { display: none; }
+.touch-mode .bar-row { gap: 6px; }
+.touch-mode .bar-ico { font-size: 14px; width: 16px; }
+.touch-mode .bar-track { height: 12px; }
+.touch-mode .bar-row.shield .bar-track { height: 8px; }
+.touch-mode .bar-row b { width: 28px; font-size: 14px; }
+
+.touch-mode .materials {
+  left: calc(10px + var(--t-safe-l)); right: auto; top: 188px; bottom: auto; gap: 4px;
+}
+.touch-mode .mat-pill { padding: 3px 6px 3px 5px; gap: 4px; border-radius: 9px; }
+.touch-mode .mat-icon { font-size: 14px; }
+.touch-mode .mat-count { font-size: 13px; min-width: 18px; }
+.touch-mode .mat-name { display: none; }
+
+/* Toasts: top-centre under the storm pill */
+.touch-mode #toasts {
+  left: 50%; top: calc(76px + var(--t-safe-t)); bottom: auto; transform: translateX(-50%);
+  align-items: center; gap: 4px;
+}
+.touch-mode .toast-item { padding: 3px 9px; font-size: 10.5px; }
+
+/* Hotbar: compact, tappable slots */
+.touch-mode .hotbar { bottom: calc(10px + var(--t-safe-b)); gap: 4px; }
+.touch-mode .slots { gap: 4px; }
+.touch-mode .slot {
+  width: 66px; height: 56px; border-radius: 10px;
+  pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.touch-mode .slot-tool { width: 90px; }
+.touch-mode .build-slot { width: 62px; }
+.touch-mode .slot.active { transform: translateY(-4px); }
+.touch-mode .slot:active { filter: brightness(1.3); }
+.touch-mode .slot-icon { top: 6px; right: 6px; font-size: 19px; }
+.touch-mode .slot-name { left: 6px; right: 6px; bottom: 7px; font-size: 7.5px; letter-spacing: 0.015em; }
+.touch-mode .weapon-slot .slot-name { font-size: 7.5px; letter-spacing: 0.01em; }
+.touch-mode .slot-tool .slot-name { right: 6px; font-size: 8px; letter-spacing: 0; }
+.touch-mode .slot.empty .slot-name { bottom: 7px; right: 6px; }
+.touch-mode .slot-ammo { right: 6px; bottom: 20px; font-size: 11px; }
+.touch-mode .slot-ammo i { font-size: 8.5px; }
+.touch-mode .slot-sub, .touch-mode .slot-rarity { display: none; }
+
+/* Map overlay: tap anywhere to close */
+.touch-mode .map-overlay { pointer-events: auto; touch-action: manipulation; }
+.touch-mode .map-close { display: none; }
+.touch-mode .map-legend::after { content: 'Tap to close'; font-weight: 700; color: #cfe3ff; }
+
+/* ------------------------------------------------------------------ portrait phones (e.g. 390x844) */
+@media (max-width: 600px) {
+  .touch-mode .minimap-wrap { width: 84px; }
+  .touch-mode #hud-top-left { top: 92px; }
+  .touch-mode #vitals { top: 216px; width: 160px; }
+  .touch-mode .materials { top: 266px; }
+  .touch-mode .drop-hint { top: 300px; }
+  .touch-mode #toasts { top: auto; bottom: 232px; left: 10px; transform: none; align-items: flex-start; }
+  .touch-mode .interact-prompt { bottom: 420px; max-width: 232px; white-space: normal; text-align: center; line-height: 1.3; font-size: 11px; padding: 7px 12px; }
+  .touch-mode .use-progress { bottom: 388px; }
+
+  .touch-mode .t-joy { width: 112px; height: 112px; bottom: calc(96px + var(--t-safe-b)); }
+  .touch-mode .t-joy-knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+  .touch-mode .t-fire { width: 70px; height: 70px; bottom: calc(96px + var(--t-safe-b)); }
+  .touch-mode .t-aim { right: calc(90px + var(--t-safe-r)); bottom: calc(98px + var(--t-safe-b)); }
+  .touch-mode .t-jump { right: calc(12px + var(--t-safe-r)); bottom: calc(176px + var(--t-safe-b)); }
+  .touch-mode .t-reload { right: calc(70px + var(--t-safe-r)); bottom: calc(172px + var(--t-safe-b)); }
+  .touch-mode .t-use { right: calc(70px + var(--t-safe-r)); bottom: calc(222px + var(--t-safe-b)); }
+  .touch-mode .t-swap { right: calc(70px + var(--t-safe-r)); bottom: calc(272px + var(--t-safe-b)); }
+  .touch-mode .t-mat { right: calc(70px + var(--t-safe-r)); bottom: calc(322px + var(--t-safe-b)); }
+  .touch-mode .t-build { left: calc(146px + var(--t-safe-l)); bottom: calc(96px + var(--t-safe-b)); }
+  .touch-mode .t-heal { left: calc(146px + var(--t-safe-l)); bottom: calc(150px + var(--t-safe-b)); }
+  .touch-mode .t-map { top: calc(10px + var(--t-safe-t)); }
+  .touch-mode .t-pause { top: calc(54px + var(--t-safe-t)); }
+
+  .touch-mode .hotbar { bottom: calc(10px + var(--t-safe-b)); }
+  .touch-mode .slot { width: 52px; height: 52px; }
+  .touch-mode .slot-tool { width: 80px; }
+  .touch-mode .slot-tool .slot-name { font-size: 6.5px; }
+  .touch-mode .build-slot { width: 52px; }
+  .touch-mode .slot-name { font-size: 7px; letter-spacing: 0.01em; }
+  .touch-mode .weapon-slot .slot-name { font-size: 7px; letter-spacing: 0.01em; }
+  .touch-mode .slot-ammo { bottom: 18px; font-size: 10px; }
+  .touch-mode .slot-icon { font-size: 17px; }
+}

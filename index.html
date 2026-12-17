@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1430" />
+    <title>STORMFALL — Battle Island</title>
+    <meta name="description" content="STORMFALL: an original browser battle royale. Drop from the Drop Liner, loot the island, build cover and outlast 23 rivals before the storm closes." />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="STORMFALL game view"></canvas>
+
+      <!-- LOADING -->
+      <div id="loading-screen" class="screen">
+        <div class="loading-inner">
+          <div class="logo-mark big"><span data-icon="storm"></span></div>
+          <h1 class="logo loading-logo">STORM<span>FALL</span></h1>
+          <p class="loading-tag">BATTLE ISLAND</p>
+          <div class="loading-bar"><div id="loading-bar-fill"></div></div>
+          <div id="loading-status">Waking the storm…</div>
+        </div>
+      </div>
+
+      <!-- MENU -->
+      <div id="menu-screen" class="screen hidden">
+        <div class="menu-panel">
+          <div class="menu-brand">
+            <div class="logo-mark"><span data-icon="storm"></span></div>
+            <div class="menu-brand-text">
+              <h1 class="logo">STORM<span>FALL</span></h1>
+              <div class="logo-sub">BATTLE ISLAND</div>
+            </div>
+          </div>
+          <p class="menu-tagline">Drop in. Loot up. Build cover.<br />Outlast 23 rivals before the storm closes.</p>
+
+          <button id="btn-play" class="btn btn-primary btn-play">
+            <span class="play-text"><small>SOLO BATTLE ROYALE · 24 PLAYERS</small><b>DROP IN</b></span>
+            <span class="play-arrow" data-icon="arrowRight"></span>
+          </button>
+
+          <div class="hero-picker">
+            <button id="hero-prev" class="hero-arrow" aria-label="Previous hero">&#8249;</button>
+            <div class="hero-info">
+              <div class="hero-eyebrow">CHOOSE YOUR HERO</div>
+              <div class="hero-name-row"><span id="hero-name">Blaze</span><em id="hero-role">Trailblazer</em></div>
+              <p id="hero-blurb"></p>
+              <div id="hero-dots" class="hero-dots"></div>
+            </div>
+            <button id="hero-next" class="hero-arrow" aria-label="Next hero">&#8250;</button>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-help" class="btn btn-ghost"><span data-icon="chest" class="ico-sm"></span>How to play</button>
+            <button id="btn-sound" class="btn btn-ghost"><span id="btn-sound-ico" data-icon="sound" class="ico-sm"></span><span id="sound-label">Sound on</span></button>
+          </div>
+        </div>
+
+        <div class="menu-footer">
+          <div class="menu-features">
+            <div class="feat"><b>6</b><span>landmarks</span></div>
+            <div class="feat"><b>24</b><span>combatants</span></div>
+            <div class="feat"><b>5</b><span>weapons · 5 rarities</span></div>
+            <div class="feat"><b>1</b><span>storm champion</span></div>
+          </div>
+          <div class="menu-credit">Original game · CC0 models by Kenney · 100% synthesized audio</div>
+        </div>
+      </div>
+
+      <!-- HUD -->
+      <div id="hud" class="hidden">
+        <div id="storm-vignette"></div>
+        <div id="hurt-vignette"></div>
+        <div id="speed-lines"></div>
+
+        <div id="scope-overlay">
+          <div class="scope-ring"></div>
+          <div class="scope-line v"></div>
+          <div class="scope-line h"></div>
+          <div class="scope-dot"></div>
+          <div class="scope-tick t"></div>
+          <div class="scope-tick b"></div>
+          <div class="scope-tick l"></div>
+          <div class="scope-tick r"></div>
+        </div>
+
+        <div id="float-layer"></div>
+
+        <div id="hud-top-left" class="hud-corner">
+          <div class="counters">
+            <div class="counter alive"><span class="c-ico" data-icon="skull"></span><b id="hud-alive">24</b><small>ALIVE</small></div>
+            <div class="counter elims"><span class="c-ico" data-icon="stormEye"></span><b id="hud-kills">0</b><small>ELIMS</small></div>
+          </div>
+          <div class="minimap-wrap">
+            <canvas id="minimap" width="440" height="440"></canvas>
+            <div class="minimap-tag"><span class="mm-n">N</span></div>
+          </div>
+        </div>
+
+        <div id="hud-top-center">
+          <div id="compass">
+            <div class="compass-window"><div id="compass-marks"></div><div class="compass-needle"></div></div>
+            <div id="compass-heading">000°</div>
+          </div>
+          <div id="storm-pill" class="storm-pill">
+            <div class="storm-ico" data-icon="storm"></div>
+            <div class="storm-text"><span id="storm-phase">ZONE 1/6</span><b id="storm-sub">Storm eye shrinks in</b></div>
+            <div id="storm-timer">0:32</div>
+          </div>
+        </div>
+
+        <div id="hud-top-right"><div id="killfeed"></div></div>
+
+        <div id="match-banner" class="match-banner"></div>
+        <div id="elim-banner" class="elim-banner"></div>
+
+        <div id="crosshair"><i class="ch ch-t"></i><i class="ch ch-b"></i><i class="ch ch-l"></i><i class="ch ch-r"></i><i class="ch-dot"></i></div>
+        <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+
+        <div id="drop-hint" class="drop-hint hidden">
+          <div id="drop-hint-title"></div>
+          <div id="drop-hint-sub"></div>
+        </div>
+
+        <div id="altimeter" class="altimeter hidden">
+          <div class="alt-label" id="altimeter-label">SKYDIVE</div>
+          <div class="alt-track"><div id="altimeter-fill"></div></div>
+          <div class="alt-value" id="altimeter-value">0 m</div>
+        </div>
+
+        <div id="interact-prompt" class="interact-prompt hidden"></div>
+        <div id="use-progress" class="use-progress hidden">
+          <div id="use-progress-label">RELOADING</div>
+          <div class="use-track"><div id="use-progress-bar"></div></div>
+        </div>
+
+        <div id="toasts" class="toasts"></div>
+
+        <div id="vitals">
+          <div class="player-tag"><i class="tag-dot"></i>YOU · <span id="vitals-hero">BLAZE</span></div>
+          <div class="bar-row shield" id="vitals-shield">
+            <span class="bar-ico" data-icon="shield"></span>
+            <div class="bar-track"><div id="shield-fill" class="bar-fill"></div></div>
+            <b id="shield-num">0</b>
+          </div>
+          <div class="bar-row health" id="vitals-health">
+            <span class="bar-ico" data-icon="medkit"></span>
+            <div class="bar-track"><div id="health-fill" class="bar-fill"></div></div>
+            <b id="health-num">100</b>
+          </div>
+          <div class="vitals-foot"><span id="heal-cells"></span><span class="vitals-hint"><kbd>4</kbd> heal</span></div>
+        </div>
+
+        <div id="materials" class="materials"></div>
+        <div id="hotbar" class="hotbar"></div>
+
+        <div id="map-overlay" class="map-overlay hidden">
+          <div class="map-frame"><canvas id="bigmap" width="720" height="720"></canvas></div>
+          <div class="map-legend">
+            <span><i class="lg you"></i>You</span>
+            <span><i class="lg safe"></i>Safe zone</span>
+            <span><i class="lg next"></i>Next zone</span>
+            <span><i class="lg storm"></i>Storm</span>
+            <span class="map-close"><kbd>M</kbd> close</span>
+          </div>
+        </div>
+
+        <div id="capture-hint" class="capture-hint hidden">Click the island to capture your mouse</div>
+      </div>
+
+      <!-- HELP -->
+      <div id="help-modal" class="modal hidden">
+        <div class="modal-card help-card">
+          <button id="btn-help-close" class="modal-x" aria-label="Close">×</button>
+          <div class="modal-eyebrow">FIELD GUIDE</div>
+          <h2>How to play</h2>
+          <div class="help-grid">
+            <div class="help-item"><span class="help-ico" data-icon="arrowRight"></span><div><b>Drop &amp; glide</b><p><kbd>SPACE</kbd> / <kbd>E</kbd> to jump from the Drop Liner. Steer with <kbd>WASD</kbd>, press <kbd>SPACE</kbd> to open your glider, and land near loot.</p></div></div>
+            <div class="help-item"><span class="help-ico" data-icon="chest"></span><div><b>Loot the island</b><p><kbd>E</kbd> opens chests and swaps weapons. Ammo, heals and materials are picked up automatically when you walk over them.</p></div></div>
+            <div class="help-item"><span class="help-ico" data-icon="ar"></span><div><b>Fight</b><p><kbd>LMB</kbd> shoots, <kbd>RMB</kbd> aims (Longshot scopes in), <kbd>R</kbd> reloads, <kbd>1</kbd>–<kbd>3</kbd> pick weapons, <kbd>4</kbd> heals, <kbd>F</kbd> swings the Harvest Blade.</p></div></div>
+            <div class="help-item"><span class="help-ico" data-icon="wall"></span><div><b>Build cover</b><p><kbd>Q</kbd> enters build mode. <kbd>1</kbd>–<kbd>4</kbd> pick wall, floor, ramp or roof, <kbd>T</kbd> cycles wood, brick and metal, <kbd>LMB</kbd> places a piece (10 materials).</p></div></div>
+            <div class="help-item"><span class="help-ico" data-icon="pickaxe"></span><div><b>Harvest</b><p>Swing the Harvest Blade at trees, rocks and scrap cars to gather wood, brick and metal. It also breaks rival builds.</p></div></div>
+            <div class="help-item"><span class="help-ico" data-icon="storm"></span><div><b>Beat the storm</b><p>The purple storm damages anyone outside the safe circle. Stay inside the white ring and move to the cyan next zone. Be the last of 24 standing to win.</p></div></div>
+          </div>
+          <div class="help-settings">
+            <label><span>Music volume</span><input id="slider-music" type="range" min="0" max="100" value="45" /></label>
+            <label><span>Effects volume</span><input id="slider-sfx" type="range" min="0" max="100" value="80" /></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSE -->
+      <div id="pause-screen" class="modal hidden">
+        <div class="modal-card pause-card">
+          <div class="modal-eyebrow">MATCH PAUSED</div>
+          <h2>Storm on hold</h2>
+          <div class="pause-btns">
+            <button id="btn-resume" class="btn btn-primary">Resume match</button>
+            <button id="btn-restart" class="btn btn-ghost">Restart match</button>
+            <button id="btn-quit" class="btn btn-ghost">Quit to menu</button>
+          </div>
+          <div class="help-settings">
+            <label><span>Music volume</span><input id="pause-music" type="range" min="0" max="100" value="45" /></label>
+            <label><span>Effects volume</span><input id="pause-sfx" type="range" min="0" max="100" value="80" /></label>
+          </div>
+          <div class="pause-controls"><span><kbd>WASD</kbd> move</span><span><kbd>Shift</kbd> sprint</span><span><kbd>Space</kbd> jump</span><span><kbd>LMB</kbd> shoot</span><span><kbd>RMB</kbd> aim</span><span><kbd>R</kbd> reload</span><span><kbd>1</kbd>–<kbd>3</kbd> weapons</span><span><kbd>4</kbd> heal</span><span><kbd>F</kbd> blade</span><span><kbd>Q</kbd> build</span><span><kbd>E</kbd> interact</span><span><kbd>M</kbd> map</span></div>
+        </div>
+      </div>
+
+      <!-- END -->
+      <div id="end-screen" class="screen hidden">
+        <div class="end-card">
+          <div class="modal-eyebrow" id="end-eyebrow">MATCH COMPLETE</div>
+          <h1 id="end-title">STORM CHAMPION!</h1>
+          <p id="end-subtitle"></p>
+          <div class="end-main">
+            <div id="end-placement" class="end-placement"></div>
+            <div id="end-stats" class="end-stats"></div>
+          </div>
+          <div class="end-actions">
+            <button id="btn-again" class="btn btn-primary">Play again</button>
+            <button id="btn-menu" class="btn btn-ghost">Main menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
