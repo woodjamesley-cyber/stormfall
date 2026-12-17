@@ -65,9 +65,11 @@ The APK is built in the cloud by GitHub Actions (`.github/workflows/android.yml`
 
 - **Download:** open the repository's **Releases** page and download `STORMFALL.apk` (also attached to each workflow run as the `stormfall-apk` artifact).
 - **Install:** copy the APK to an Android 7.0+ phone or tablet, tap it, and allow installs from unknown sources when Android asks. The game runs in landscape and needs WebGL 2.
-- **Package:** `com.stormfall.game` · version 1.0.0 · Capacitor 8 · minSdk 24 · targetSdk 36.
+- **Package:** `com.stormfall.game` · version 1.1.0 · Capacitor 8 · minSdk 24 · targetSdk 36.
+- **Updates:** every build is signed with the same stable STORMFALL release key, kept in the repository's Actions secrets (`ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`). Each build gets a higher version code and installs over the old app without uninstalling. The very first build (v1.0.0) used a temporary debug key, so uninstall that copy once if Android reports a signature conflict.
+- **Signing certificate SHA-256:** `746683c585e2675f5e3204b7202028ee6f1c2510e8fe734f0fe63cf4b43eddfe`
 
-The workflow uses Node 22, JDK 21, Android SDK platform 36 and build-tools 36.0.0, runs `npm ci`, `npm run build`, `npx cap sync android` and `./gradlew assembleDebug`, then verifies the APK with `aapt` and `apksigner`.
+The workflow uses Node 22, JDK 21, Android SDK platform 36 and build-tools 36.0.0, runs `npm ci`, `npm run build`, `npx cap sync android` and `./gradlew assembleRelease`, then aligns and signs the APK with `zipalign` and `apksigner`, checks the certificate fingerprint, and publishes the APK to the GitHub release.
 
 ### Build locally
 
